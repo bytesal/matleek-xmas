@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عجلة حظ الكريسماس</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap"></noscript>
 <style>
 :root{--gold:#f5d77a;--wine:#4a0711;--pine:#0a3d2a}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -51,6 +52,8 @@ input[type=text],input[type=tel],input[type=password],input[type=url],input[type
 .pp{color:#0d5c3b;font-weight:800}
 .sec{text-align:right;margin-top:14px;padding-top:10px;border-top:1px solid #c9a22766}
 label{font-size:14px}
+body.busy .lt,body.busy #santa{animation-play-state:paused}
+#fx{width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -100,7 +103,7 @@ label{font-size:14px}
 
 <script>
 /* ============ الإعدادات (عدّل هنا) ============ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbw-yf6_-u12Nn6Cd91h9vPtfJ61pZCUu90bzhy1FtM61qAAj21cB_8-bnEODY7Exzaaag/exec'; // ضع رابط Apps Script Web App هنا. إن تُرك فارغاً تعمل الصفحة بوضع تجريبي محلي.
+const API_URL = 'https://script.google.com/macros/s/AKfycbz2o1dkv-fzFtN3qgQpCm1ZeCwZn9rfg_05Riv_MYFvOfT7OFK1mZr_vZDRErSSSwry6g/exec'; // ضع رابط Apps Script Web App هنا. إن تُرك فارغاً تعمل الصفحة بوضع تجريبي محلي.
 const DEFAULT_CONFIG = {
   name: 'اسم المطعم', logo: '', menuUrl: 'index.html', requirePhone: true, active: true,
   prizes: [
@@ -176,18 +179,22 @@ function animate(to,ms){
 }
 
 /* ---------- السحب ---------- */
+function idle(){busy=false;document.body.classList.remove('busy');$('#spin').disabled=false;$('#spin').textContent=saved?'عرض جائزتي':'دوّر العجلة'}
 async function go(info,test){
-  if(busy)return; busy=true;$('#spin').disabled=true;
+  if(busy)return; busy=true;$('#spin').disabled=true;$('#spin').textContent='جارٍ السحب…';
+  document.body.classList.add('busy');fc.clearRect(0,0,W,H);
+  let pre=true;(function ps(){if(!pre)return;rot+=14;cv.style.transform=`rotate(${rot}deg)`;requestAnimationFrame(ps)})();
   try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
   let r;try{r=await api({action:'spin',deviceId:did,name:info.name,phone:info.phone,test:!!test,pwd:test?pwd:undefined})}catch(e){r={error:'net'}}
-  if(r.error==='played'){busy=false;$('#spin').disabled=false;save(r);return showRes(r)}
-  if(r.error){busy=false;$('#spin').disabled=false;return toast(MSG[r.error]||MSG.server)}
+  pre=false;
+  if(r.error==='played'){idle();save(r);return showRes(r)}
+  if(r.error){idle();return toast(MSG[r.error]||MSG.server)}
   if(r.prizes){cfg.prizes=r.prizes;draw()}
   const n=cfg.prizes.length,sd=360/n,a=(r.index+.5+(Math.random()-.5)*.6)*sd;
   const to=rot+360*6+((((-a-rot)%360)+360)%360);
   await animate(to,5800);
   const i=idx(rot); r.prize=cfg.prizes[i].name; // القراءة من الخانة الفعلية تحت المؤشر
-  busy=false;$('#spin').disabled=false;
+  idle();
   if(!test)save(r);
   if(r.win){sWin();confetti();navigator.vibrate&&navigator.vibrate([200,80,200])}else sLose();
   setTimeout(()=>showRes(r,test),600);
@@ -202,7 +209,7 @@ function showRes(r,test){
     <div class="code">${esc(r.code)}</div>
     <div class="note">${esc(r.time||'')}</div>
     <div class="stamp" id="stamp">تم صرف الجائزة</div>
-    <p class="note">${test?'(تجربة: لم تُسجَّل)':'اعرض هذه الشاشة للكاشير لصرف الجائزة. تُصرف مرة واحدة فقط.'}</p>
+    <p class="note">${test?'(تجربة: لم تُسجَّل)':'اعرض هذه الشاشة للكابتن لصرف الجائزة. تُصرف مرة واحدة فقط.'}</p>
     <div class="row"><a class="btn" href="${esc(cfg.menuUrl)}">اطلب من المنيو</a><button class="btn alt" style="color:#a01428;border-color:#a01428" data-close>إغلاق</button></div>`:`
     <h2>حظ أوفر 🎄</h2><p class="note" style="font-size:16px">لم تربح هذه المرة، لكن المنيو مليء بما يستحق التجربة.</p>
     <div class="row"><a class="btn" href="${esc(cfg.menuUrl)}">تصفّح المنيو</a><button class="btn alt" style="color:#a01428;border-color:#a01428" data-close>إغلاق</button></div>`;
@@ -243,13 +250,13 @@ if(API_URL)fetch(API_URL+'?t='+Date.now()).then(r=>r.json()).then(c=>{if(c&&c.pr
 /* ---------- ثلج وكونفيتي ---------- */
 const fx=$('#fx'),fc=fx.getContext('2d');let W,H,fl=[],cf=[],run=true;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function rs(){W=fx.width=innerWidth;H=fx.height=innerHeight}rs();addEventListener('resize',rs);
-if(!calm)for(let i=0;i<70;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,v:.5+Math.random()*1.2,d:Math.random()*6});
+function rs(){W=innerWidth;H=innerHeight;fx.width=W/2;fx.height=H/2;fc.setTransform(.5,0,0,.5,0,0)}rs();addEventListener('resize',rs);
+if(!calm)for(let i=0;i<35;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,v:.5+Math.random()*1.2,d:Math.random()*6});
 function confetti(){const cs=['#f5d77a','#ff4d5e','#6ec1ff','#fff','#46d68c'];for(let i=0;i<110;i++)cf.push({x:W/2,y:H*.4,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,s:5+Math.random()*6,c:cs[i%5],r:Math.random()*6})}
 (function loop(){
-  if(run){
+  if(run&&(!busy||cf.length)){
     fc.clearRect(0,0,W,H);fc.fillStyle='rgba(255,255,255,.85)';
-    fl.forEach(f=>{f.y+=f.v;f.d+=.02;f.x+=Math.sin(f.d)*.6;if(f.y>H){f.y=-5;f.x=Math.random()*W}fc.beginPath();fc.arc(f.x,f.y,f.r,0,7);fc.fill()});
+    if(!busy)fl.forEach(f=>{f.y+=f.v;f.d+=.02;f.x+=Math.sin(f.d)*.6;if(f.y>H){f.y=-5;f.x=Math.random()*W}fc.beginPath();fc.arc(f.x,f.y,f.r,0,7);fc.fill()});
     cf=cf.filter(p=>p.y<H+20);cf.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;fc.fillStyle=p.c;fc.save();fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);fc.restore()});
   }
   requestAnimationFrame(loop);
@@ -284,9 +291,6 @@ function renderAdm(d,code){
   c.style.textAlign='right';
   c.innerHTML=`<h2 style="text-align:center">لوحة الإدارة</h2>
   <div class="note" style="text-align:center">المشاركون: ${d.stats.players} | الفائزون: ${d.stats.winners}</div>
-  <div class="sec"><b>صرف جائزة (للكاشير)</b>
-    <input type="text" id="vCode" placeholder="XMAS-1234" style="direction:ltr" value="${esc(code||'')}">
-    <div class="row"><button class="btn alt" style="color:#0d5c3b;border-color:#0d5c3b" id="vGo">تحقق</button></div><div id="vOut" class="note" style="font-size:16px"></div></div>
   <div class="sec"><b>الإعدادات</b>
     <input type="text" id="cName" value="${esc(d.name)}" placeholder="اسم المطعم">
     <input type="url" id="cLogo" value="${esc(d.logo)}" placeholder="رابط الشعار" style="direction:ltr">
@@ -305,14 +309,6 @@ function renderAdm(d,code){
   $('#cl').onclick=()=>$('#mAdm').classList.remove('on');
   $('#rst').onclick=()=>{['xm_r','xm_n','xm_p'].forEach(ls.del);saved=null;$('#spin').textContent='دوّر العجلة';toast('تم تصفير جهازك')};
   $('#tst').onclick=()=>{$('#mAdm').classList.remove('on');go({name:'اختبار',phone:'0000000000'},true)};
-  const vc=()=>$('#vCode').value.trim().toUpperCase();
-  $('#vGo').onclick=async()=>{
-    const v=await api({action:'verify',pwd,code:vc()}),o=$('#vOut');
-    if(v.error)return o.textContent=MSG[v.error]||MSG.server;
-    if(!v.found)return o.textContent='❌ الكود غير موجود';
-    o.innerHTML=`<b>${esc(v.prize)}</b> — ${esc(v.name||'')} ${esc(v.phone||'')}<br>${esc(v.time)}<br>`+(v.redeemed?'⚠️ صُرفت سابقاً':'<button class="btn red" id="rd" style="margin-top:8px">صرف الجائزة الآن</button>');
-    const rd=$('#rd');if(rd)rd.onclick=async()=>{const r=await api({action:'redeem',pwd,code:vc()});o.textContent=r.done?'✅ تم الصرف':r.already?'⚠️ صُرفت سابقاً':'تعذّر الصرف'};
-  };
   $('#sv').onclick=async()=>{
     const prizes=$$('.pr').map(r=>({name:r.querySelector('.pn').value.trim(),weight:+r.querySelector('.pw').value||0,max:+r.querySelector('.px').value||0,color:r.querySelector('.pc').value,win:r.querySelector('.pt').checked,won:+r.querySelector('.po').textContent})).filter(p=>p.name);
     if(prizes.length<2)return toast('أضف هديتين على الأقل');
@@ -321,10 +317,7 @@ function renderAdm(d,code){
     const r=await api({action:'admin_save',pwd,config});
     if(r.ok){if(config.newPassword)pwd=config.newPassword;cfg={...config,prizes:prizes.map(({name,color,win})=>({name,color,win}))};ls.set('xm_cfg',JSON.stringify(cfg));apply();toast('تم الحفظ ✅')}else toast(MSG[r.error]||MSG.server);
   };
-  if(code)$('#vGo').click();
 }
-const vq=new URLSearchParams(location.search).get('verify');
-if(vq)openAdm(vq);
 </script>
 </body>
 </html>
