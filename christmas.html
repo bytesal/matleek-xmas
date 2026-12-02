@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>عجلة حظ الكريسماس</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f5d77a;--wine:#4a0711;--pine:#0a3d2a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Cairo,system-ui,sans-serif;color:#fff;min-height:100dvh;overflow-x:hidden;
+background:radial-gradient(circle at 15% 8%,#ffcf6a40,transparent 38%),radial-gradient(circle at 90% 35%,#ff8a5c26,transparent 40%),linear-gradient(165deg,var(--wine),var(--pine) 75%,#06261a);
+padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:15}
+main{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding:18px 16px 130px;gap:14px}
+#mute{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:16;width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:#0006;color:#fff;font-size:20px}
+#brand{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;user-select:none}
+#logoWrap{width:84px;height:84px;border-radius:50%;border:3px solid var(--gold);background:#fffaf0;display:grid;place-items:center;overflow:hidden;font-size:40px;box-shadow:0 0 28px #f5d77a66}
+#logoWrap img{width:100%;height:100%;object-fit:cover}
+h1{font-size:26px;font-weight:800;color:var(--gold);line-height:1.2}
+.sub{font-size:15px;opacity:.9}
+#stage{position:relative;width:min(88vw,390px);aspect-ratio:1;margin-top:8px}
+#wheel{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 8px #7a1a22,0 0 0 11px var(--gold),0 14px 40px #000a;will-change:transform}
+#ptr{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:0;height:0;border:16px solid transparent;border-top:34px solid var(--gold);border-bottom:0;filter:drop-shadow(0 3px 3px #0008);z-index:3}
+#hub{position:absolute;inset:50% auto auto 50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:radial-gradient(#fff3c4,#c9a227);border:4px solid #7a1a22;display:grid;place-items:center;font-size:26px;z-index:2}
+.btn{font:inherit;font-weight:800;font-size:19px;border:0;border-radius:999px;padding:13px 30px;min-height:48px;cursor:pointer;color:#3b0a10;background:linear-gradient(#ffe9a3,#e0b030);box-shadow:0 5px 0 #8a6a10,0 10px 20px #0006}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8a6a10}
+.btn:disabled{opacity:.6}
+.btn.alt{background:transparent;color:var(--gold);border:2px solid var(--gold);box-shadow:none;font-size:16px;padding:9px 22px}
+.btn.red{background:linear-gradient(#e0475a,#a01428);color:#fff;box-shadow:0 5px 0 #5c0a16}
+#tree{position:fixed;bottom:0;right:0;width:min(34vw,150px);z-index:1;opacity:.95}
+#santa{position:fixed;bottom:6px;left:12px;font-size:54px;z-index:1;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+.lt{animation:tw 1.6s infinite alternate}.lt:nth-child(2n){animation-delay:.5s}.lt:nth-child(3n){animation-delay:1s}
+@keyframes tw{from{opacity:.35}to{opacity:1}}
+.m{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.m.on{display:flex}
+.card{background:linear-gradient(#fffaf0,#f5e4b8);color:#3b0a10;border-radius:22px;padding:22px 18px;width:100%;max-width:430px;max-height:92dvh;overflow:auto;border:3px solid var(--gold);text-align:center}
+.card h2{font-size:24px;margin-bottom:8px}
+input[type=text],input[type=tel],input[type=password],input[type=url],input[type=number]{width:100%;padding:11px;border-radius:12px;border:1.5px solid #c9a227;font:inherit;margin:4px 0;background:#fff;color:#3b0a10}
+.code{font-size:32px;font-weight:800;letter-spacing:2px;background:#fff;border:2px dashed #a01428;border-radius:14px;padding:8px;margin:10px 0;direction:ltr}
+.prize{font-size:30px;font-weight:800;color:#a01428;margin:6px 0}
+.stamp{display:none;margin:10px auto;padding:8px 18px;border:4px solid #0d5c3b;color:#0d5c3b;font-size:24px;font-weight:800;border-radius:12px;transform:rotate(-6deg);width:max-content}
+.stamp.on{display:block}
+.note{font-size:14px;opacity:.8;margin:6px 0}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 18px;border-radius:999px;z-index:30;display:none;font-size:15px}
+.pr{display:flex;gap:5px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:12px;padding:6px;margin:6px 0;font-size:13px;text-align:right}
+.pr .pn{flex:1 1 100%}.pr input[type=number]{width:70px}.pr input[type=color]{width:38px;height:34px;border:0;padding:0;background:none}
+.pr .x{margin-right:auto;border:0;background:#a01428;color:#fff;border-radius:8px;padding:5px 10px}
+.pp{color:#0d5c3b;font-weight:800}
+.sec{text-align:right;margin-top:14px;padding-top:10px;border-top:1px solid #c9a22766}
+label{font-size:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<button id="mute" aria-label="الصوت">🔊</button>
+
+<main>
+  <div id="brand">
+    <div id="logoWrap"><span id="logoFb">🎄</span></div>
+    <h1 id="rname">عجلة حظ الكريسماس</h1>
+    <div class="sub">دوّر العجلة واربح هديتك 🎁</div>
+  </div>
+  <div id="stage">
+    <div id="ptr"></div>
+    <canvas id="wheel" width="720" height="720"></canvas>
+    <div id="hub">⭐</div>
+  </div>
+  <button class="btn" id="spin">دوّر العجلة</button>
+  <a class="btn alt" id="menu" href="#">تصفّح المنيو</a>
+</main>
+
+<svg id="tree" viewBox="0 0 100 130" aria-hidden="true">
+  <polygon points="50,6 78,48 66,48 90,86 74,86 98,118 2,118 26,86 10,86 34,48 22,48" fill="#0d5c3b" stroke="#f5d77a" stroke-width="1.2"/>
+  <rect x="44" y="118" width="12" height="10" fill="#6b3a1a"/>
+  <polygon points="50,0 53,8 62,8 55,13 58,21 50,16 42,21 45,13 38,8 47,8" fill="#f5d77a"/>
+  <g><circle class="lt" cx="40" cy="40" r="3" fill="#ff4d5e"/><circle class="lt" cx="58" cy="56" r="3" fill="#ffd75e"/><circle class="lt" cx="34" cy="74" r="3" fill="#6ec1ff"/><circle class="lt" cx="62" cy="88" r="3" fill="#ff4d5e"/><circle class="lt" cx="24" cy="104" r="3" fill="#ffd75e"/><circle class="lt" cx="78" cy="106" r="3" fill="#6ec1ff"/><circle class="lt" cx="50" cy="104" r="3" fill="#ff4d5e"/></g>
+</svg>
+<div id="santa">🎅</div>
+
+<!-- بيانات الزبون -->
+<div class="m" id="mPlayer"><div class="card">
+  <h2>قبل أن تبدأ 🎁</h2>
+  <p class="note">لكل شخص محاولة واحدة. نستخدم رقمك للتأكد من ذلك فقط.</p>
+  <input type="text" id="pName" placeholder="الاسم" autocomplete="name">
+  <input type="tel" id="pPhone" placeholder="رقم الهاتف" autocomplete="tel" inputmode="tel">
+  <div class="row"><button class="btn" id="pGo">ابدأ التدوير</button><button class="btn alt" id="pCancel" style="color:#a01428;border-color:#a01428">إلغاء</button></div>
+</div></div>
+
+<!-- النتيجة -->
+<div class="m" id="mRes"><div class="card" id="resCard"></div></div>
+
+<!-- الإدارة -->
+<div class="m" id="mAdm"><div class="card" id="admCard"></div></div>
+
+<div id="toast"></div>
+
+<script>
+/* ============ الإعدادات (عدّل هنا) ============ */
+const API_URL = ''; // ضع رابط Apps Script Web App هنا. إن تُرك فارغاً تعمل الصفحة بوضع تجريبي محلي.
+const DEFAULT_CONFIG = {
+  name: 'اسم المطعم', logo: '', menuUrl: 'index.html', requirePhone: true, active: true,
+  prizes: [
+    {name:'وجبة مجانية',color:'#b3122b',win:true,weight:2},
+    {name:'خصم 20%',color:'#0d5c3b',win:true,weight:10},
+    {name:'حظ أوفر',color:'#7a5c00',win:false,weight:30},
+    {name:'مشروب مجاني',color:'#1d4f91',win:true,weight:8},
+    {name:'خصم 10%',color:'#8b0f1f',win:true,weight:20},
+    {name:'حظ أوفر',color:'#0a3d2a',win:false,weight:30}
+  ]
+};
+/* ============================================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MSG={closed:'الفعالية متوقفة حالياً',phone:'أدخل رقم هاتف صحيح',empty:'نفدت الجوائز، شكراً لمشاركتك',net:'تعذّر الاتصال، حاول مجدداً',auth:'كلمة المرور غير صحيحة',nourl:'اربط رابط Apps Script أولاً',server:'خطأ في الخادم'};
+let cfg=JSON.parse(ls.get('xm_cfg')||'null')||DEFAULT_CONFIG, rot=0, busy=false, muted=ls.get('xm_mute')==='1', pwd='', saved=JSON.parse(ls.get('xm_r')||'null'), poll=0;
+const did=ls.get('xm_id')||(()=>{const v=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('xm_id',v);return v})();
+
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3000)}
+async function api(d){
+  if(!API_URL) return demo(d);
+  const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(d)}); return r.json();
+}
+function demo(d){
+  if(d.action!=='spin') return {error:'nourl'};
+  const ps=DEFAULT_CONFIG.prizes; let t=Math.random()*ps.reduce((a,p)=>a+p.weight,0),i=0;
+  for(;i<ps.length-1;i++){if((t-=ps[i].weight)<0)break}
+  const p=ps[i];
+  return {index:i,prize:p.name,win:p.win,code:p.win?'XMAS-'+(1000+Math.random()*9000|0):'',time:new Date().toLocaleString('ar-IQ')};
+}
+
+/* ---------- الصوت ---------- */
+let ac;
+function tone(f,d,ty='sine',v=.15,s=0){
+  if(muted||!ac)return; const o=ac.createOscillator(),g=ac.createGain(),T=ac.currentTime+s;
+  o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.001,T+d);
+  o.connect(g);g.connect(ac.destination);o.start(T);o.stop(T+d+.02);
+}
+const sTick=()=>tone(880+Math.random()*80,.04,'square',.05);
+const sWin=()=>[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.4,'triangle',.18,i*.11));
+const sLose=()=>[392,349,330].forEach((f,i)=>tone(f,.45,'sine',.12,i*.18));
+function setMute(){$('#mute').textContent=muted?'🔇':'🔊';ls.set('xm_mute',muted?'1':'0')}
+$('#mute').onclick=()=>{muted=!muted;setMute()}; setMute();
+
+/* ---------- العجلة ---------- */
+const cv=$('#wheel');
+const idx=r=>{const n=cfg.prizes.length;return Math.floor((((-r%360)+360)%360)/(360/n))%n};
+function fit(x,t,w){if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
+function draw(){
+  const x=cv.getContext('2d'),S=cv.width,R=S/2,n=cfg.prizes.length,a=2*Math.PI/n;
+  x.clearRect(0,0,S,S);x.direction='rtl';
+  cfg.prizes.forEach((p,i)=>{
+    const s=-Math.PI/2+i*a;
+    x.beginPath();x.moveTo(R,R);x.arc(R,R,R-6,s,s+a);x.closePath();
+    x.fillStyle=p.color;x.fill();x.strokeStyle='#f5d77a';x.lineWidth=4;x.stroke();
+    x.save();x.translate(R,R);x.rotate(s+a/2);
+    x.fillStyle='#fff';x.textAlign='right';x.textBaseline='middle';
+    x.font=`800 ${Math.round(S/20)}px Cairo,system-ui,sans-serif`;
+    x.shadowColor='#0008';x.shadowBlur=4;
+    x.fillText(fit(x,p.name,R*.58),R-34,0);x.restore();
+  });
+  for(let i=0;i<n*2;i++){const t=i*a/2-Math.PI/2;x.beginPath();x.arc(R+Math.cos(t)*(R-18),R+Math.sin(t)*(R-18),5,0,7);x.fillStyle='#fff3c4';x.fill()}
+}
+function animate(to,ms){
+  const from=rot,t0=performance.now();let last=idx(from);
+  return new Promise(res=>{(function f(t){
+    const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,4);
+    rot=from+(to-from)*e;cv.style.transform=`rotate(${rot}deg)`;
+    const i=idx(rot);if(i!==last){last=i;sTick()}
+    k<1?requestAnimationFrame(f):res();
+  })(t0)});
+}
+
+/* ---------- السحب ---------- */
+async function go(info,test){
+  if(busy)return; busy=true;$('#spin').disabled=true;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
+  let r;try{r=await api({action:'spin',deviceId:did,name:info.name,phone:info.phone,test:!!test,pwd:test?pwd:undefined})}catch(e){r={error:'net'}}
+  if(r.error==='played'){busy=false;$('#spin').disabled=false;save(r);return showRes(r)}
+  if(r.error){busy=false;$('#spin').disabled=false;return toast(MSG[r.error]||MSG.server)}
+  if(r.prizes){cfg.prizes=r.prizes;draw()}
+  const n=cfg.prizes.length,sd=360/n,a=(r.index+.5+(Math.random()-.5)*.6)*sd;
+  const to=rot+360*6+((((-a-rot)%360)+360)%360);
+  await animate(to,5800);
+  const i=idx(rot); r.prize=cfg.prizes[i].name; // القراءة من الخانة الفعلية تحت المؤشر
+  busy=false;$('#spin').disabled=false;
+  if(!test)save(r);
+  if(r.win){sWin();confetti();navigator.vibrate&&navigator.vibrate([200,80,200])}else sLose();
+  setTimeout(()=>showRes(r,test),600);
+}
+function save(r){saved=r;ls.set('xm_r',JSON.stringify(r));$('#spin').textContent='عرض جائزتي'}
+
+function showRes(r,test){
+  clearInterval(poll);
+  const c=$('#resCard');
+  c.innerHTML=r.win?`
+    <h2>🎉 مبروك!</h2><div class="sub">لقد ربحت</div><div class="prize">${esc(r.prize)}</div>
+    <div class="code">${esc(r.code)}</div>
+    <div class="note">${esc(r.time||'')}</div>
+    <div class="stamp" id="stamp">تم صرف الجائزة</div>
+    <p class="note">${test?'(تجربة: لم تُسجَّل)':'اعرض هذه الشاشة للكاشير لصرف الجائزة. تُصرف مرة واحدة فقط.'}</p>
+    <div class="row"><a class="btn" href="${esc(cfg.menuUrl)}">اطلب من المنيو</a><button class="btn alt" style="color:#a01428;border-color:#a01428" data-close>إغلاق</button></div>`:`
+    <h2>حظ أوفر 🎄</h2><p class="note" style="font-size:16px">لم تربح هذه المرة، لكن المنيو مليء بما يستحق التجربة.</p>
+    <div class="row"><a class="btn" href="${esc(cfg.menuUrl)}">تصفّح المنيو</a><button class="btn alt" style="color:#a01428;border-color:#a01428" data-close>إغلاق</button></div>`;
+  $('#mRes').classList.add('on');
+  if(r.win&&!test){
+    const chk=async()=>{try{const t=await api({action:'ticket',code:r.code});if(t.redeemed){$('#stamp').classList.add('on');clearInterval(poll)}}catch(e){}};
+    if(r.redeemed)$('#stamp').classList.add('on');else if(API_URL){chk();poll=setInterval(chk,8000)}
+  }
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]')){$('#mRes').classList.remove('on');clearInterval(poll)}});
+
+$('#spin').onclick=()=>{
+  if(busy)return;
+  if(saved)return showRes(saved);
+  if(!cfg.active)return toast(MSG.closed);
+  if(cfg.requirePhone){$('#pName').value=ls.get('xm_n')||'';$('#pPhone').value=ls.get('xm_p')||'';$('#mPlayer').classList.add('on')}
+  else go({});
+};
+$('#pCancel').onclick=()=>$('#mPlayer').classList.remove('on');
+$('#pGo').onclick=()=>{
+  const name=$('#pName').value.trim(),phone=$('#pPhone').value.trim();
+  if(phone.replace(/\D/g,'').length<8)return toast(MSG.phone);
+  ls.set('xm_n',name);ls.set('xm_p',phone);$('#mPlayer').classList.remove('on');go({name,phone});
+};
+if(saved)$('#spin').textContent='عرض جائزتي';
+
+/* ---------- الإعدادات والعرض ---------- */
+function apply(){
+  $('#rname').textContent=cfg.name||'';
+  const w=$('#logoWrap');
+  if(cfg.logo){const im=new Image();im.alt='';im.onload=()=>{w.innerHTML='';w.appendChild(im)};im.src=cfg.logo}
+  $('#menu').href=cfg.menuUrl||'#';
+  if(!busy)draw();
+}
+apply();
+if(API_URL)fetch(API_URL+'?t='+Date.now()).then(r=>r.json()).then(c=>{if(c&&c.prizes){cfg=c;ls.set('xm_cfg',JSON.stringify(c));apply()}}).catch(()=>{});
+
+/* ---------- ثلج وكونفيتي ---------- */
+const fx=$('#fx'),fc=fx.getContext('2d');let W,H,fl=[],cf=[],run=true;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function rs(){W=fx.width=innerWidth;H=fx.height=innerHeight}rs();addEventListener('resize',rs);
+if(!calm)for(let i=0;i<70;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,v:.5+Math.random()*1.2,d:Math.random()*6});
+function confetti(){const cs=['#f5d77a','#ff4d5e','#6ec1ff','#fff','#46d68c'];for(let i=0;i<110;i++)cf.push({x:W/2,y:H*.4,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,s:5+Math.random()*6,c:cs[i%5],r:Math.random()*6})}
+(function loop(){
+  if(run){
+    fc.clearRect(0,0,W,H);fc.fillStyle='rgba(255,255,255,.85)';
+    fl.forEach(f=>{f.y+=f.v;f.d+=.02;f.x+=Math.sin(f.d)*.6;if(f.y>H){f.y=-5;f.x=Math.random()*W}fc.beginPath();fc.arc(f.x,f.y,f.r,0,7);fc.fill()});
+    cf=cf.filter(p=>p.y<H+20);cf.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;fc.fillStyle=p.c;fc.save();fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);fc.restore()});
+  }
+  requestAnimationFrame(loop);
+})();
+document.addEventListener('visibilitychange',()=>run=!document.hidden);
+
+/* ---------- لوحة الإدارة (5 نقرات على الشعار) ---------- */
+let taps=0,tt;
+$('#logoWrap').onclick=()=>{taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,2500);if(taps>=5){taps=0;openAdm()}};
+function openAdm(code){
+  $('#admCard').innerHTML=`<h2>🔐 الإدارة</h2><input type="password" id="aPw" placeholder="كلمة المرور" autocomplete="off">
+  <div class="row"><button class="btn" id="aLogin">دخول</button><button class="btn alt" style="color:#a01428;border-color:#a01428" id="aX">إغلاق</button></div>`;
+  $('#mAdm').classList.add('on');
+  $('#aX').onclick=()=>$('#mAdm').classList.remove('on');
+  $('#aLogin').onclick=async()=>{
+    pwd=$('#aPw').value;
+    if(!API_URL)return toast(MSG.nourl);
+    try{const d=await api({action:'admin_get',pwd});if(d.error)return toast(MSG[d.error]||MSG.server);renderAdm(d,code)}catch(e){toast(MSG.net)}
+  };
+}
+function prow(p){return `<div class="pr"><input type="text" class="pn" value="${esc(p.name)}" placeholder="اسم الهدية">
+<label>وزن<input type="number" class="pw" min="0" value="${p.weight??1}"></label>
+<label>حد أقصى<input type="number" class="px" min="0" value="${p.max??0}"></label>
+<input type="color" class="pc" value="${p.color||'#b3122b'}"><label><input type="checkbox" class="pt" ${p.win!==false?'checked':''}> جائزة</label>
+<span class="pp"></span><small>وُزّع: <b class="po">${p.won||0}</b></small><button class="x">✕</button></div>`}
+function pct(){
+  const rs=$$('.pr'),av=rs.map(r=>{const w=+r.querySelector('.pw').value||0,m=+r.querySelector('.px').value||0,o=+r.querySelector('.po').textContent;return m&&o>=m?0:w});
+  const s=av.reduce((a,b)=>a+b,0)||1;rs.forEach((r,i)=>r.querySelector('.pp').textContent=(av[i]/s*100).toFixed(1)+'%');
+}
+function renderAdm(d,code){
+  const c=$('#admCard');
+  c.style.textAlign='right';
+  c.innerHTML=`<h2 style="text-align:center">لوحة الإدارة</h2>
+  <div class="note" style="text-align:center">المشاركون: ${d.stats.players} | الفائزون: ${d.stats.winners}</div>
+  <div class="sec"><b>صرف جائزة (للكاشير)</b>
+    <input type="text" id="vCode" placeholder="XMAS-1234" style="direction:ltr" value="${esc(code||'')}">
+    <div class="row"><button class="btn alt" style="color:#0d5c3b;border-color:#0d5c3b" id="vGo">تحقق</button></div><div id="vOut" class="note" style="font-size:16px"></div></div>
+  <div class="sec"><b>الإعدادات</b>
+    <input type="text" id="cName" value="${esc(d.name)}" placeholder="اسم المطعم">
+    <input type="url" id="cLogo" value="${esc(d.logo)}" placeholder="رابط الشعار" style="direction:ltr">
+    <input type="text" id="cMenu" value="${esc(d.menuUrl)}" placeholder="رابط المنيو" style="direction:ltr">
+    <input type="password" id="cPw" placeholder="كلمة مرور جديدة (اتركها فارغة لعدم التغيير)" autocomplete="new-password">
+    <label><input type="checkbox" id="cPhone" ${d.requirePhone?'checked':''}> طلب رقم الهاتف قبل التدوير</label><br>
+    <label><input type="checkbox" id="cAct" ${d.active?'checked':''}> الفعالية مفعّلة</label></div>
+  <div class="sec"><b>الهدايا (النسبة المعروضة تحسب الجوائز المتاحة فقط)</b><div id="prs">${d.prizes.map(prow).join('')}</div>
+    <div class="row"><button class="btn alt" style="color:#0d5c3b;border-color:#0d5c3b" id="addP">+ هدية</button></div></div>
+  <div class="row"><button class="btn" id="sv">حفظ ونشر</button><button class="btn alt" style="color:#a01428;border-color:#a01428" id="tst">تجربة (لا تُسجَّل)</button>
+  <button class="btn alt" style="color:#555;border-color:#555" id="rst">تصفير جهازي</button><button class="btn alt" style="color:#a01428;border-color:#a01428" id="cl">إغلاق</button></div>`;
+  pct();
+  c.oninput=pct;
+  c.onclick=e=>{if(e.target.classList.contains('x')){e.target.closest('.pr').remove();pct()}};
+  $('#addP').onclick=()=>{$('#prs').insertAdjacentHTML('beforeend',prow({name:'',weight:1,max:0,color:'#b3122b',win:true,won:0}));pct()};
+  $('#cl').onclick=()=>$('#mAdm').classList.remove('on');
+  $('#rst').onclick=()=>{['xm_r','xm_n','xm_p'].forEach(ls.del);saved=null;$('#spin').textContent='دوّر العجلة';toast('تم تصفير جهازك')};
+  $('#tst').onclick=()=>{$('#mAdm').classList.remove('on');go({name:'اختبار',phone:'0000000000'},true)};
+  const vc=()=>$('#vCode').value.trim().toUpperCase();
+  $('#vGo').onclick=async()=>{
+    const v=await api({action:'verify',pwd,code:vc()}),o=$('#vOut');
+    if(v.error)return o.textContent=MSG[v.error]||MSG.server;
+    if(!v.found)return o.textContent='❌ الكود غير موجود';
+    o.innerHTML=`<b>${esc(v.prize)}</b> — ${esc(v.name||'')} ${esc(v.phone||'')}<br>${esc(v.time)}<br>`+(v.redeemed?'⚠️ صُرفت سابقاً':'<button class="btn red" id="rd" style="margin-top:8px">صرف الجائزة الآن</button>');
+    const rd=$('#rd');if(rd)rd.onclick=async()=>{const r=await api({action:'redeem',pwd,code:vc()});o.textContent=r.done?'✅ تم الصرف':r.already?'⚠️ صُرفت سابقاً':'تعذّر الصرف'};
+  };
+  $('#sv').onclick=async()=>{
+    const prizes=$$('.pr').map(r=>({name:r.querySelector('.pn').value.trim(),weight:+r.querySelector('.pw').value||0,max:+r.querySelector('.px').value||0,color:r.querySelector('.pc').value,win:r.querySelector('.pt').checked,won:+r.querySelector('.po').textContent})).filter(p=>p.name);
+    if(prizes.length<2)return toast('أضف هديتين على الأقل');
+    if(!prizes.some(p=>p.weight>0))return toast('يجب أن يكون وزن هدية واحدة على الأقل أكبر من صفر');
+    const config={name:$('#cName').value,logo:$('#cLogo').value,menuUrl:$('#cMenu').value,requirePhone:$('#cPhone').checked,active:$('#cAct').checked,newPassword:$('#cPw').value,prizes};
+    const r=await api({action:'admin_save',pwd,config});
+    if(r.ok){if(config.newPassword)pwd=config.newPassword;cfg={...config,prizes:prizes.map(({name,color,win})=>({name,color,win}))};ls.set('xm_cfg',JSON.stringify(cfg));apply();toast('تم الحفظ ✅')}else toast(MSG[r.error]||MSG.server);
+  };
+  if(code)$('#vGo').click();
+}
+const vq=new URLSearchParams(location.search).get('verify');
+if(vq)openAdm(vq);
+</script>
+</body>
+</html>
