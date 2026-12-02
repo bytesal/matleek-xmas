@@ -126,7 +126,9 @@ const did=ls.get('xm_id')||(()=>{const v=Math.random().toString(36).slice(2)+Dat
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3000)}
 async function api(d){
   if(!API_URL) return demo(d);
-  const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(d)}); return r.json();
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
+  try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(d),signal:ctl.signal});return await r.json()}
+  finally{clearTimeout(tm)}
 }
 function demo(d){
   if(d.action!=='spin') return {error:'nourl'};
@@ -188,11 +190,12 @@ async function go(info,test){
   let r;try{r=await api({action:'spin',deviceId:did,name:info.name,phone:info.phone,test:!!test,pwd:test?pwd:undefined})}catch(e){r={error:'net'}}
   pre=false;
   if(r.error==='played'){idle();save(r);return showRes(r)}
-  if(r.error){idle();return toast(MSG[r.error]||MSG.server)}
+  if(r.error){idle();return toast((MSG[r.error]||MSG.server)+(r.detail?' ('+r.detail+')':''))}
+  if(typeof r.index!=='number'){idle();return toast(MSG.server)}
   if(r.prizes){cfg.prizes=r.prizes;draw()}
   const n=cfg.prizes.length,sd=360/n,a=(r.index+.5+(Math.random()-.5)*.6)*sd;
   const to=rot+360*6+((((-a-rot)%360)+360)%360);
-  await animate(to,5800);
+  try{await animate(to,5800)}catch(e){idle();return toast(MSG.server)}
   const i=idx(rot); r.prize=cfg.prizes[i].name; // القراءة من الخانة الفعلية تحت المؤشر
   idle();
   if(!test)save(r);
